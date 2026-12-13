@@ -43,6 +43,19 @@ These numbers are estimates from datasheets, not measured.
 | Fuse | 1000 |
 | **Left over** | **about 490** |
 
+## Regulator and Power Source
+
+| Rail | Needed (with 25% margin) | Regulator or source choice | Max current |
+|:--|--:|:--|--:|
+| 5 V | 95.6 mA | LM7805CT linear regulator | 1000 mA |
+| VIN 9-12 V | about 510 mA | 12 V 1 A wall adapter (Adafruit 798) | 1000 mA |
+
+I compared regulator and power source options on the [Component Selection](../02-Component-Selection/Component-Selection.md) page.
+
+**External power source check:** the 12 V 1 A adapter powers both rails at the same time (the LM7805 runs off VIN). Total needed is about 510 mA, so there is about 490 mA left over, which is not negative.
+
+**Battery life:** my final design uses a wall adapter, not a battery, so there is no battery life to calculate. If a 9 V battery (about 500 mAh) were used, it would only last about 500 / 510 = about 1 hour with everything on.
+
 ## Conclusions
 
 * The 5 V rail only uses about 10% of what the LM7805 can give, so it is fine.
