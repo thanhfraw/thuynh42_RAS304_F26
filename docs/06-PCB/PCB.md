@@ -21,7 +21,7 @@ title: PCB
 | Board size | 97 × 78 mm |
 | Layers | 2 |
 | Controller | PIC18F57Q43 Curiosity Nano |
-| Actuator | 12 V solenoid |
+| Actuator | 12 V solenoid (designed) / 3–6 V DC pump motor (as built) |
 | Communication | UART |
 
 ## PCB Design Summary
@@ -68,6 +68,53 @@ title: PCB
 
 ![JLCDFM analysis of the manufacturing ZIP](Huynh_Thanh_Team101_JLCDFM.png)
 **Figure 5:** JLCDFM analysis of `Huynh_Thanh_Team101.zip`.
+
+## Fabricated and Assembled Board
+
+<!-- PHOTOS: add the four photos to docs/06-PCB/ with these exact names, then delete the two comment markers around the block below so it is shown. -->
+<!--
+<div class="grid" markdown>
+
+![Bare PCB as received, front](Huynh_Thanh_Team101_PCB_raw_front.jpg)
+
+![Bare PCB as received, back](Huynh_Thanh_Team101_PCB_raw_back.jpg)
+
+</div>
+
+**Figure 6:** Bare PCB from the manufacturer, before population (front / back).
+
+<div class="grid" markdown>
+
+![Assembled and tested PCB, front](Huynh_Thanh_Team101_PCB_assembled_front.jpg)
+
+![Assembled and tested PCB, back](Huynh_Thanh_Team101_PCB_assembled_back.jpg)
+
+</div>
+
+**Figure 7:** Finished PCB after soldering and testing (front / back).
+-->
+
+### Bring-up and test results
+
+| Step | Test | Result |
+|:--|:--|:--|
+| 1 | Continuity VIN–GND and +5V–GND before power | Open (no short) |
+| 2 | 9 V bench supply, current-limited; TP1 (VIN) to TP3 | **9 V** |
+| 3 | TP2 (+5 V) to TP3 | **5 V** |
+| 4 | Program the Curiosity Nano over USB (MPLAB X + XC8) | **Programming complete** |
+| 5 | RB3 test toggle (1 s on / 1 s off), D3 follows | Pass |
+| 6 | SW1 press → motor soft-starts, D2 + D3 on; press again → stops | **Pass** |
+| 7 | UART status text at 9600 8N1, commands `1` / `0` / `?` | Pass |
+| 8 | J2 pin 8 to GND continuity | Pass |
+
+### Rework done during assembly
+
+1. **U2 (LM7805) was soldered backwards.** It was found before it damaged the Nano: the leads were cut, the holes cleared with solder wick, and a new regulator fitted with its metal tab toward the thick silkscreen line.
+2. **The actuator never turned on.** Continuity testing along RB3 → JP1 → R4 → gate showed that **JP1 was open**: a bare 2-pin header without a shunt. The two pins were bridged with a wire.
+3. **Gate only reached 1.3 V with RB3 at 4.4 V.** R5 had been fitted as **100 Ω instead of 100 kΩ**, forming a divider with R4 (4.4 V × 100 / 320 ≈ 1.4 V), below Q1's threshold. R5 was replaced with the correct value.
+4. **F1:** the 5×20 mm fuse clips were not available, so an axial fuse was soldered across one hole of each clip footprint.
+
+These issues and how to prevent them on the next revision are discussed in [Hardware V2.0](../08-Hardware-V2/Hardware-V2.md).
 
 ## Downloads
 
