@@ -1,6 +1,6 @@
 site_name: RAS 304 Thanh_Huynh Data Sheet
-site_url: https://ras-embedded-systems.github.io/RAS304DataSheetTemplate/
-repo_url: https://github.com/ras-embedded-systems/RAS304DataSheetTemplate
+site_url: https://thanhfraw.github.io/thuynh42_RAS304_F26/
+repo_url: https://github.com/thanhfraw/thuynh42_RAS304_F26
 edit_uri: edit/main/docs/
 theme:
   name: material
@@ -63,7 +63,3 @@ copyright: "Copyright &copy; 2026 Thanh Huynh — Team 101"
 
 extra:
   generator: false
-  social:
-    - icon: fontawesome/regular/file-code
-      link: /2025_fall
-      name: 2023 Site    
