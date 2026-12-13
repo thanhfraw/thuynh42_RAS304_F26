@@ -4,7 +4,7 @@ title: Individual Block Diagram
 
 ## Overview
 
-The block diagram shows the main parts of my spray board and how they connect. There are two power levels on the board. The 9-12 V input (red box) powers the solenoid and goes into the LM7805, and the LM7805 makes 5 V (blue box) for the PIC, the button and the LED. The PIC controls the solenoid through a MOSFET and talks to the Master board over UART on the team connector.
+The block diagram shows the main parts of my spray board and how they connect. There are two power levels on the board. The 9-12 V input (top dashed box) powers the solenoid and goes into the LM7805, and the LM7805 makes 5 V (bottom dashed box) for the PIC, the button and the LED. The PIC controls the solenoid through a MOSFET and talks to the Master board over UART on the team connector.
 
 ## Block Diagram
 
