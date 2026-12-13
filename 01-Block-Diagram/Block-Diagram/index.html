@@ -664,10 +664,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-the-blocks-meet-the-requirements" class="md-nav__link">
+  <a href="#how-each-block-meets-the-requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the blocks meet the requirements
+        How Each Block Meets the Requirements
       
     </span>
   </a>
@@ -1242,10 +1242,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-the-blocks-meet-the-requirements" class="md-nav__link">
+  <a href="#how-each-block-meets-the-requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the blocks meet the requirements
+        How Each Block Meets the Requirements
       
     </span>
   </a>
@@ -1328,27 +1328,12 @@
   <h1>Individual Block Diagram</h1>
 
 <h2 id="overview">Overview</h2>
-<p>The block diagram shows the main parts of my spray board and how they connect. The board gets 9-12 V from a barrel jack. This voltage goes straight to the solenoid, and an LM7805 makes 5 V for the PIC. The PIC controls the solenoid through a MOSFET and talks to the Master board over UART.</p>
+<p>The block diagram shows the main parts of my spray board and how they connect. There are two power levels on the board. The 9-12 V input (top dashed box) powers the solenoid and goes into the LM7805, and the LM7805 makes 5 V (bottom dashed box) for the PIC, the button and the LED. The PIC controls the solenoid through a MOSFET and talks to the Master board over UART on the team connector.</p>
 <h2 id="block-diagram">Block Diagram</h2>
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../individual-block-diagram.png" data-desc-position="bottom"><img alt="Individual block diagram" src="../individual-block-diagram.png"></a>
-<strong>Figure 1:</strong> Individual block diagram.</p>
-<p>Updated version for the final board:</p>
-<pre class="mermaid"><code>flowchart LR
-    PSU["9-12 V supply"] --&gt; J1["Barrel jack"]
-    J1 --&gt; F1["Fuse"]
-    F1 --&gt; VIN(("VIN"))
-    VIN --&gt; REG["LM7805"]
-    REG --&gt; V5(("5 V"))
-    V5 --&gt; MCU["PIC18F57Q43\nCuriosity Nano"]
-    SW["Pushbutton"] --&gt; MCU
-    MCU --&gt; LED["Debug LED"]
-    MCU --&gt;|RB3| Q1["MOSFET"]
-    VIN --&gt; SOL["Solenoid"]
-    SOL --&gt; Q1
-    MCU &lt;--&gt;|UART| J2["J2 team header"]
-    J2 &lt;--&gt; MASTER["Master board"]</code></pre>
-<p><strong>Figure 2:</strong> Final block diagram.</p>
-<h2 id="how-the-blocks-meet-the-requirements">How the blocks meet the requirements</h2>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../Huynh_Thanh_Team101_Block_Diagram.png" data-desc-position="bottom"><img alt="Individual block diagram" src="../Huynh_Thanh_Team101_Block_Diagram.png"></a>
+<strong>Figure 1:</strong> Individual block diagram for the spray subsystem (click to zoom in).</p>
+<p><a href="../Huynh_Thanh_Team101_Block_Diagram_Source.zip">Download block diagram source files (ZIP)</a></p>
+<h2 id="how-each-block-meets-the-requirements">How Each Block Meets the Requirements</h2>
 <table>
 <thead>
 <tr>
@@ -1358,28 +1343,48 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Barrel jack and fuse</td>
-<td style="text-align: left;">Lets the board run from the team battery or a bench supply. The fuse protects the board if something shorts.</td>
+<td style="text-align: left;">Power (+9-12 V) and barrel jack</td>
+<td style="text-align: left;">Lets the board run from the team battery or a bench supply.</td>
 </tr>
 <tr>
-<td style="text-align: left;">LM7805</td>
-<td style="text-align: left;">Gives the PIC a steady 5 V. The solenoid runs from VIN, so it does not pull down the 5 V rail.</td>
+<td style="text-align: left;">Fuse (1 A slow-blow)</td>
+<td style="text-align: left;">Protects the board and the supply if something shorts. Slow-blow so the solenoid turning on doesn't blow it.</td>
 </tr>
 <tr>
-<td style="text-align: left;">Curiosity Nano</td>
-<td style="text-align: left;">Same microcontroller as the rest of the team and it can be programmed over USB.</td>
+<td style="text-align: left;">LM7805 (5 V)</td>
+<td style="text-align: left;">Gives the PIC a steady 5 V. The solenoid runs from VIN, so it doesn't pull down the 5 V rail.</td>
 </tr>
 <tr>
-<td style="text-align: left;">MOSFET and diode</td>
-<td style="text-align: left;">Lets a 5 V pin turn on the solenoid. The diode protects the MOSFET when the solenoid turns off.</td>
+<td style="text-align: left;">PIC18F57Q43 Curiosity Nano</td>
+<td style="text-align: left;">Same microcontroller as the rest of the team, and it can be programmed over USB.</td>
 </tr>
 <tr>
-<td style="text-align: left;">UART on J2</td>
-<td style="text-align: left;">The Master sends spray on/off commands and my board sends status back. Pin 8 is ground.</td>
+<td style="text-align: left;">PWM (RB3)</td>
+<td style="text-align: left;">Turns the solenoid on and off through the MOSFET.</td>
 </tr>
 <tr>
-<td style="text-align: left;">Button, LEDs, test points</td>
-<td style="text-align: left;">Used to test the board without the Master.</td>
+<td style="text-align: left;">Low-side MOSFET + flyback diode</td>
+<td style="text-align: left;">Lets a 5 V pin switch the 12 V solenoid. The diode protects the MOSFET when the solenoid turns off.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Solenoid</td>
+<td style="text-align: left;">The actuator that opens the spray valve to mark the floor.</td>
+</tr>
+<tr>
+<td style="text-align: left;">UART1 (RC2 TX, RC3 RX)</td>
+<td style="text-align: left;">The Master sends spray on/off commands and my board sends status back.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Connector J2</td>
+<td style="text-align: left;">Same 8-pin ribbon connector as the other boards. Pin 5 is TX, pin 7 is RX, and pin 8 is ground.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pushbutton (DI, RD5)</td>
+<td style="text-align: left;">Turns spraying on and off for testing without the Master.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Debug LED (DO, RD6)</td>
+<td style="text-align: left;">Shows when the board is spraying.</td>
 </tr>
 </tbody>
 </table>
