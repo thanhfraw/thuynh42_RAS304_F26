@@ -4,14 +4,11 @@ title: Bill of Materials
 
 ## Overview
 
-This is the complete bill of materials for the Spray Actuator board. It was generated from the KiCad schematic (`bom_csv_grouped_by_value`) and then completed with manufacturer part numbers, sources and the parts actually fitted.
-Every part on the schematic is listed, including parts taken from the TECH 162 stock and from the lab kit, plus the debugging and error-proofing hardware (test points, jumper, headers, fuse).
-
-> **Sourcing:** every part on this board came from my own existing student parts stock (lab kits and parts already purchased), so no new purchase was needed and the project cost to the class is **$0**. The manufacturer part numbers below are the parts the design was made for, for anyone rebuilding the board.
+This is the bill of materials for my spray board. I made it from the KiCad BOM export and added the part numbers. All the parts came from my own parts stock, so I did not need to order anything.
 
 ## Bill of Materials (as designed)
 
-*Table 1: Bill of materials grouped by value.*
+*Table 1: BOM from the schematic.*
 
 | **Part Name / Description** | **Qty** | **Unit Cost** | **Total Cost** | **Manufacturer** | **Manufacturer #** | **Source** | **Schematic Reference Designators** |
 |:--|:--:|:--|:--|:--|:--|:--|:--|
@@ -46,24 +43,24 @@ Every part on the schematic is listed, including parts taken from the TECH 162 s
 | 12 V solenoid valve (off-board load) | 1 | $0 | $0 | Adafruit | 412 | Student stock | (on J5) |
 | Custom 2-layer PCB, 97 × 78 mm | 1 | $0 | $0 | JLCPCB | — | Class PCB order | — |
 
-## As-built substitutions
+## Parts I changed
 
-The board was assembled with the parts below where the designed part was not available in time. All substitutions are pin- and footprint-compatible.
+Some parts on the final board are different from the schematic because I used what I had. They all fit the same footprint.
 
-*Table 2: Parts fitted on the built board that differ from Table 1.*
+*Table 2: Changed parts.*
 
 | Ref | Designed | Fitted | Source | Notes |
 |:--|:--|:--|:--|:--|
-| Q1 | IRLZ44NPBF | 30N06LE | Student stock | Logic-level, same TO-220 G-D-S pinout |
-| D1 | 1N5819G | 1N4007 | Student stock | Slower diode → PWM kept at ~1 kHz |
+| Q1 | IRLZ44NPBF | 30N06LE | Student stock | Logic-level, same pinout |
+| D1 | 1N5819G | 1N4007 | Student stock | Slower, so PWM stays at 1 kHz |
 | C1 | 0.33 µF | 0.33 µF ceramic (code 334) | Student stock | As designed |
 | C3 | EEU-FR1E101 | 100 µF 25 V electrolytic | Student stock | Same value and pitch |
-| R6 | 2.2 kΩ | 2.0 kΩ | Student stock | LED slightly brighter, no functional change |
-| R8 | 470 Ω | 2 × 1 kΩ in parallel (500 Ω) | Student stock | Both resistors in the same two holes |
-| R3 | 2.0 kΩ, DNP by default | fitted, 2.0 kΩ | Student stock | Divides Spray TX to ≈ 3.3 V; the Master's TTL input still reads it as high |
-| JP1 | header + shunt | header pins bridged with a wire | — | Permanently enabled |
-| Load | 12 V solenoid (Adafruit 412) | 9–12 V push/pull solenoid | Student stock | Equivalent solenoid; a 3–6 V DC motor was used only for bring-up tests |
+| R6 | 2.2 kΩ | 2.0 kΩ | Student stock | Close enough |
+| R8 | 470 Ω | 2 × 1 kΩ in parallel (500 Ω) | Student stock | Two resistors in the same holes |
+| R3 | 2.0 kΩ, DNP by default | fitted, 2.0 kΩ | Student stock | TX to the Master is about 3.3 V, still reads as high |
+| JP1 | header + shunt | header pins bridged with a wire | — | Always on |
+| Load | 12 V solenoid (Adafruit 412) | 9–12 V push/pull solenoid | Student stock | Similar solenoid. I also tested with a small DC motor at first |
 
-## Purchase requests
+## Purchase Requests
 
-No purchase request was needed: all components were already available in my student parts stock. Where a designed part was not in stock, a compatible part from the same stock was fitted instead (Table 2).
+I didn't submit an order form because I already had all the parts.

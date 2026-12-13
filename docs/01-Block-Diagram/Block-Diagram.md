@@ -4,50 +4,41 @@ title: Individual Block Diagram
 
 ## Overview
 
-The block diagram shows how the Spray Actuator subsystem is split into functional blocks, which voltage each block runs at, and where the board connects to the rest of the team.
-
-* **Power source:** an external 9–12 V DC supply on a barrel jack.
-* **Power levels:** the raw input (VIN, 9–12 V) feeds the actuator directly; an LM7805 makes the **5 V** logic rail for the microcontroller.
-* **Controller:** PIC18F57Q43 Curiosity Nano.
-* **Actuator:** spray actuator switched by a low-side MOSFET. The final board drives a **9–12 V solenoid valve**; during bring-up it was also tested with a small DC motor (see [Component Selection](../02-Component-Selection/Component-Selection.md)).
-* **Sensor / user input:** a debounced pushbutton used as a local "force spray" input for testing.
-* **Team connection:** UART to the Master board through the 2×4 team header J2 (pin 5 = Spray TX, pin 7 = Spray RX, pin 8 = GND).
+The block diagram shows the main parts of my spray board and how they connect. The board gets 9-12 V from a barrel jack. This voltage goes straight to the solenoid, and an LM7805 makes 5 V for the PIC. The PIC controls the solenoid through a MOSFET and talks to the Master board over UART.
 
 ## Block Diagram
 
 ![Individual block diagram](individual-block-diagram.png)
-**Figure 1:** Individual block diagram (image).
+**Figure 1:** Individual block diagram.
 
-The same structure as a live diagram, updated to the final, as-built design:
+Updated version for the final board:
 
 ```mermaid
 flowchart LR
-    PSU["External supply\n9–12 V DC"] --> J1["J1 barrel jack"]
-    J1 --> F1["F1 fuse"]
-    F1 --> VIN(("VIN\n9–12 V"))
-    VIN --> REG["U2 LM7805\n5 V regulator"]
-    REG --> V5(("+5 V"))
-    V5 --> MCU["U1 PIC18F57Q43\nCuriosity Nano"]
-    SW["SW1 pushbutton\n(RC debounce)"] -->|RD5| MCU
-    MCU -->|RD6| LED["D3 debug LED"]
-    MCU -->|"RB3 PWM"| JP1["JP1 enable"]
-    JP1 --> Q1["Q1 logic-level\nN-MOSFET (low side)"]
-    VIN --> ACT["Spray actuator on J5\n+ D1 flyback, D2 'spray on' LED"]
-    ACT --> Q1
-    MCU <-->|"UART1 RC2 TX / RC3 RX\n9600 8N1"| J2["J2 team header\npin 5 TX, pin 7 RX, pin 8 GND"]
-    J2 <--> MASTER["Team Master board"]
+    PSU["9-12 V supply"] --> J1["Barrel jack"]
+    J1 --> F1["Fuse"]
+    F1 --> VIN(("VIN"))
+    VIN --> REG["LM7805"]
+    REG --> V5(("5 V"))
+    V5 --> MCU["PIC18F57Q43\nCuriosity Nano"]
+    SW["Pushbutton"] --> MCU
+    MCU --> LED["Debug LED"]
+    MCU -->|RB3| Q1["MOSFET"]
+    VIN --> SOL["Solenoid"]
+    SOL --> Q1
+    MCU <-->|UART| J2["J2 team header"]
+    J2 <--> MASTER["Master board"]
 ```
 
-**Figure 2:** Final block diagram (as built).
+**Figure 2:** Final block diagram.
 
-## How each block meets the team requirements
+## How the blocks meet the requirements
 
-| Block | Requirement it serves | How |
-|:--|:--|:--|
-| Barrel jack + fuse | Run from the team's field battery / bench supply safely | Standard 5.5×2.1 mm input; the fuse opens on a short or a stalled actuator before traces or the supply are damaged |
-| LM7805 5 V rail | Stable logic supply independent of actuator load | The actuator runs from VIN, so motor/solenoid current does not pull down the microcontroller rail |
-| Curiosity Nano | Programmable controller, same family as the rest of the team | Same PIC18F57Q43 as teammates, programmable over USB on the board |
-| MOSFET driver + flyback diode | Turn spraying on and off from a 5 V logic pin | A logic-level MOSFET switches the full actuator current; the diode absorbs the inductive kick at turn-off |
-| PWM + soft start (firmware) | Controlled, repeatable spray; protect a lower-voltage actuator | Duty is ramped up and capped so the actuator sees a safe average voltage |
-| UART on J2 | Receive "spray on/off" from the Master; report status | Commands `1`, `0`, `?`; human-readable status replies; pin 8 is the shared ground |
-| Pushbutton, LEDs, test points, JP1 | Verification and debugging | Local override, visible state, measurable nodes, and a jumper to isolate the actuator from the MCU |
+| Block | Why it is needed |
+|:--|:--|
+| Barrel jack and fuse | Lets the board run from the team battery or a bench supply. The fuse protects the board if something shorts. |
+| LM7805 | Gives the PIC a steady 5 V. The solenoid runs from VIN, so it does not pull down the 5 V rail. |
+| Curiosity Nano | Same microcontroller as the rest of the team and it can be programmed over USB. |
+| MOSFET and diode | Lets a 5 V pin turn on the solenoid. The diode protects the MOSFET when the solenoid turns off. |
+| UART on J2 | The Master sends spray on/off commands and my board sends status back. Pin 8 is ground. |
+| Button, LEDs, test points | Used to test the board without the Master. |

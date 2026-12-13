@@ -4,53 +4,44 @@ title: Microcontroller Code
 
 ## Overview
 
-This page holds the firmware used to verify the Spray Actuator subsystem hardware and to connect it to the team's Master board.
-It runs on the **PIC18F57Q43 Curiosity Nano**, is built with **MPLAB X + XC8**, and is programmed through the Nano's on-board USB debugger (with the board's 9–12 V supply on, because the Nano is powered from the board: VOFF is tied low).
+This is the code I used to test my spray board and to connect it to the Master board. It runs on the PIC18F57Q43 Curiosity Nano and I wrote it in MPLAB X with the XC8 compiler.
 
-[**Download firmware ZIP (source + compiled .hex)**](Huynh_Thanh_Team101_SprayFirmware_MPLABX.zip){ .md-button .md-button--primary }
+[**Download Code ZIP**](Huynh_Thanh_Team101_SprayFirmware_MPLABX.zip){ .md-button .md-button--primary }
 
-The ZIP contains `main.c` (final firmware, Master link enabled), `main_original.c` (bench version used for the individual hardware verification, commands from the laptop terminal) and `Spray_Board_TH.hex` (the compiled image programmed on the board).
+The ZIP has `main.c` (final code), `main_original.c` (the version I used for testing with PuTTY) and the `.hex` file.
 
-## What the firmware does
+## What the Code Does
 
-| Feature | Behaviour | Hardware verified |
-|:--|:--|:--|
-| Local control | **SW1** toggles spraying on/off (falling-edge detect; hardware RC debounce) | Pushbutton → RD5 |
-| Soft start | PWM duty ramps +1 % every 5 ms (0 → 60 % in ≈ 0.3 s); faster ramp down | MOSFET driver |
-| Power cap | `DUTY_MAX` = 60 % at 9 V, 45 % at 12 V (`VIN_IS_12V`). Written for the 3–6 V DC motor used in bring-up; with the solenoid it gives a reduced holding drive and less coil heating | MOSFET driver |
-| PWM | Software PWM on RB3, 100 steps × 10 µs ≈ **1 kHz** (the fitted 1N4007 is too slow for 20 kHz) | RB3 → JP1 → R4 → Q1 |
-| Status LED | D3 (RD6) on while spraying; D2 lights in hardware when Q1 conducts | LEDs |
-| UART | UART1, **9600 8N1**; TX on RC2 (J2 pin 5) **and** RF0 (Nano USB virtual COM), RX on RC3 (J2 pin 7) or RF1 (USB). RC3 has its weak pull-up on and a TTL input level, so it idles high when the cable is unplugged and reads a 3.3 V or 5 V Master | J2 team header |
-| Fail-safe | In Master mode the Master repeats `1` every 200 ms while it wants spray; if no `1` arrives for **1 s** (cable pulled, Master reset) spraying stops by itself | Requirement PR-12 |
-| Non-blocking output | 256-byte transmit queue drained between PWM periods, so printing never disturbs the PWM output | — |
+* Pressing SW1 turns the solenoid on, pressing it again turns it off.
+* The Master can turn the solenoid on and off over UART.
+* The output uses PWM on RB3 (about 1 kHz). The duty slowly ramps up when it turns on and is capped at 60% on 9 V (45% on 12 V).
+* The green LED (D3) is on while spraying.
+* The board sends status messages over UART that can be seen in PuTTY or by the Master.
+* If the Master stops sending commands for 1 second, the solenoid turns off by itself, so it can't get stuck on.
 
-## Team UART protocol
+## UART Commands
 
-| Direction | Message | Meaning |
-|:--|:--|:--|
-| Master → Spray | `1` (ASCII 0x31) | Start spraying |
-| Master → Spray | `0` (ASCII 0x30) | Stop spraying |
-| Master → Spray | `?` (ASCII 0x3F) | Request status |
-| Spray → Master | `[Spray #n] Spray ON  - started by ...` | Spray started (by the button or a remote command) |
-| Spray → Master | `[Spray #n] Motor at full spray power (60%).` | Soft start finished |
-| Spray → Master | `[Spray #n] Spray OFF - stopped by ... after about x.x s.` | Spray stopped, with duration |
-| Spray → Master | `Status: ...` | Reply to `?` |
+UART settings: 9600 baud, 8 data bits, no parity, 1 stop bit.
 
-Every line ends with CR LF. While spraying is wanted, the Master **repeats `1` every 200 ms**; a spray started by the Master stops automatically after 1 s without a `1` (`MASTER_TIMEOUT_MS`), reported as `Spray OFF - stopped by lost Master signal`.
+| Command | What it does |
+|:--|:--|
+| `1` | Turn spray on (the Master repeats it every 200 ms) |
+| `0` | Turn spray off |
+| `?` | Ask for the status |
 
-`UART_RX_FROM_MASTER` selects where commands are read from: `1` = Master board on J2 pin 7 (final firmware, team system), `0` = laptop terminal over the Nano USB port (bench testing with PuTTY). Status text is always sent to both.
+The board replies with text like `[Spray #1] Spray ON - started by remote command`.
 
-**Team wiring (J2):** Master RC5 (TX) → J2 pin 7 · J2 pin 5 → Master RC4 (RX) · J2 pin 8 → Master GND. Both boards run 5 V logic, so R3 stays unpopulated.
+Wiring to the Master: Master RC5 → J2 pin 7, J2 pin 5 → Master RC4, and J2 pin 8 → GND.
 
-## Building and programming
+`UART_RX_FROM_MASTER` in the code sets where the commands come from: `1` for the Master (final), `0` for PuTTY (testing).
 
-1. MPLAB X → **New Project → Application Project**, device **PIC18F57Q43**, tool **Curiosity Nano (PKOB nano)**, compiler **XC8**.
-2. Add `main.c` to *Source Files*.
-3. The final code has `#define UART_RX_FROM_MASTER  1` (Master on J2). For bench testing with PuTTY only, set it to `0`.
-4. Turn on the 9–12 V supply on J1, plug the Nano's USB cable in, then **Make and Program Device**.
-5. Open a terminal on the Nano's virtual COM port at 9600 8N1 to see the start-up banner.
+## How to Program It
 
-## Source code (main.c)
+1. Make a new project in MPLAB X for the PIC18F57Q43 with the XC8 compiler.
+2. Add `main.c`.
+3. Turn on the 9-12 V supply, plug in the USB cable, and click Make and Program Device.
+
+## Code (main.c)
 
 ```c
 /*

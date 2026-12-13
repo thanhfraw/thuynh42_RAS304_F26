@@ -1,45 +1,39 @@
 ---
-title: Thanh Huynh — Spray Actuator Datasheet
+title: Thanh Huynh - Spray Subsystem Datasheet
 ---
 <center>
 <font size= "6">Thanh Huynh (TTH) Datasheet</font><br>
 as part of<br>
 <font size= "8">OpenField</font><br>
 for<br>
-<font size= "5">Team 101 — ASU RAS 304, Fall 2026</font><br>
+<font size= "5">Team 101 - ASU RAS 304, Fall 2026</font><br>
 </center>
 
 ## Introduction
 
-This datasheet documents my individual subsystem for the team project: the **Spray Actuator** board.
-It collects everything needed to understand, build, test and improve the board: the block diagram, the component choices, the bill of materials, the schematic, the power budget, the PCB, the microcontroller code and a "Version 2.0" review based on what I learned while assembling and testing it.
+This is my individual datasheet for RAS 304. It covers the spray subsystem board that I designed, built and tested for our team project.
 
 ### Project Summary
 
-**OpenField** is Team 101's small field-robot platform. Each team member builds one subsystem board around a PIC18F57Q43 Curiosity Nano, and the boards talk to the team's **Master** board over UART through a shared 8-pin ribbon header.
-My board is the **actuator end of the system**: when the Master decides that spraying is needed (from the sensor data collected by my teammates), it sends a command over UART and my board switches the spray actuator on, with a soft start and a power limit, and reports its status back.
-The team report is here: [Team 101 report website](https://ras4-f26-2028-team-1.github.io/RAS304-F26-team1.github.io/).
+Our team project is OpenField, a small field robot. Each person in the team made their own board with a PIC18F57Q43 Curiosity Nano, and all the boards connect to the Master board with a ribbon cable using UART. You can find the full team report here: [Team 101 report](https://ras4-f26-2028-team-1.github.io/RAS304-F26-team1.github.io/).
 
 ### My Contribution
 
-| Area | What I designed and built |
-|:--|:--|
-| Power | 9–12 V barrel-jack input, fuse, LM7805 5 V regulator for the microcontroller |
-| Actuator driver | Low-side logic-level MOSFET switch with flyback diode, PWM-controlled from the PIC |
-| Communication | UART link to the Master board on the team header J2 (pins 5, 7, 8) |
-| Debug | Test points, two status LEDs, a debounced pushbutton, an enable jumper and a 6-pin expansion header |
-| Firmware | PIC18F57Q43 code: soft-start PWM, power cap, button control, UART command/status protocol |
+I was in charge of the spray part of the robot. The Master board tells my board when to spray, and my board turns the solenoid on or off and sends a status message back. My board has:
 
-### Navigating this datasheet
+* A 9-12 V power input with a fuse and a 5 V regulator
+* A MOSFET circuit that switches the solenoid
+* UART communication with the Master board on the J2 header
+* A pushbutton, two LEDs and test points for testing
 
-| Page | Content |
-|:--|:--|
-| [Block Diagram](01-Block-Diagram/Block-Diagram.md) | How the subsystem is organized and how each block meets the requirements |
-| [Component Selection](02-Component-Selection/Component-Selection.md) | Decisions for each major part, final summary table, PIC pin / peripheral configuration |
-| [Bill of Materials](03-BOM/BOM.md) | Full BOM, as designed and as built |
-| [Schematic](04-Schematic/schematic.md) | Final schematic (image + PDF) and how it works |
-| [Power Budget](05-Power-Budget/Power-Budget.md) | Current and power estimates per rail, conclusions |
-| [PCB](06-PCB/PCB.md) | Board layout, renders, Gerbers, ECAD project, assembled board |
-| [Microcontroller Code](07-Microcontroller-Code/Microcontroller-Code.md) | Firmware, UART protocol, how to build and program it |
-| [Hardware V2.0](08-Hardware-V2/Hardware-V2.md) | What I would change in the next revision and why |
-| [Resources](09-Resources/Resources.md) | All downloads in one place |
+### Pages
+
+* [Block Diagram](01-Block-Diagram/Block-Diagram.md)
+* [Component Selection](02-Component-Selection/Component-Selection.md)
+* [Bill of Materials](03-BOM/BOM.md)
+* [Schematic](04-Schematic/schematic.md)
+* [Power Budget](05-Power-Budget/Power-Budget.md)
+* [PCB](06-PCB/PCB.md)
+* [Microcontroller Code](07-Microcontroller-Code/Microcontroller-Code.md)
+* [Hardware V2.0](08-Hardware-V2/Hardware-V2.md)
+* [Resources](09-Resources/Resources.md)
