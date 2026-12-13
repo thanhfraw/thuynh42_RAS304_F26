@@ -14,6 +14,16 @@
  *   - You can also type in PuTTY:  1 = spray ON,  0 = spray OFF,
  *     ? = show the current status.
  *
+ * Master link (Owen's MASTER board, added by Landon K.)
+ * ------------------------------------------------------
+ *   With UART_RX_FROM_MASTER = 1 the board takes the same 1 / 0 / ? commands
+ *   from the Master on J2 pin 7 instead of from PuTTY (PuTTY still shows
+ *   every status line). Wiring: Master RC5 -> J2 pin 7, J2 pin 5 -> Master
+ *   RC4, J2 pin 8 -> Master GND. Both boards run at 5 V (VTG from the LM7805s).
+ *   While the Master wants spray it repeats '1' every 200 ms. If no '1'
+ *   arrives for 1 s (cable pulled, Master reset) the spray turns off by
+ *   itself, so the board can never be left spraying (PR-12).
+ *
  * Pin map
  * -------
  *   RB3 = SPRAY_GPIO -> JP1 -> R4 -> gate of Q1 (low-side MOSFET, motor on J5)
@@ -61,7 +71,11 @@
  *   1 = from the Master board on J2 pin 7 (RC3)            <- for the team demo
  * Outgoing text always goes to BOTH the laptop and J2.
  */
-#define UART_RX_FROM_MASTER  0
+#define UART_RX_FROM_MASTER  1
+
+/* Master mode only: spray started by the Master stops if its '1' repeats
+   stop arriving for this long (the Master sends one every 200 ms) */
+#define MASTER_TIMEOUT_MS    1000
 
 #define MOTOR_LAT    LATBbits.LATB3
 #define LED_LAT      LATDbits.LATD6
@@ -98,6 +112,8 @@ static void uart_init(void)
     /* Pick where UART1 listens: RF1 (laptop) or RC3 (Master) */
 #if UART_RX_FROM_MASTER
     U1RXPPS = 0x13;             /* RC3 = port C (2), pin 3 -> 0b010_011 */
+    WPUCbits.WPUC3 = 1;         /* idle high when the Master is unplugged */
+    INLVLCbits.INLVLC3 = 0;     /* TTL input level: reads a 3.3 V or 5 V Master TX */
 #else
     U1RXPPS = 0x29;             /* RF1 = port F (5), pin 1 -> 0b101_001 */
 #endif
@@ -275,12 +291,15 @@ void main(void)
     uint8_t  duty        = 0;
     uint8_t  rampCnt     = 0;
     uint32_t sprayedMs   = 0;   /* ~1 ms per loop, good enough for a log */
+    bool     byMaster    = false;   /* current spray was started by a '1' */
+    uint16_t quietMs     = 0;       /* ~ms since the last '1' */
 
     while (1) {
         /* SW1: toggle on each press (falling edge) */
         bool btn = BTN_PORT;
         if (lastBtn && !btn) {
             motorOn = !motorOn;
+            byMaster = false;
             if (motorOn) {
                 sprayedMs = 0;
                 fullSpeedSaid = false;
@@ -293,17 +312,34 @@ void main(void)
 
         /* Commands typed in PuTTY (or sent by the Master later) */
         char cmd = uart_read();
-        if (cmd == '1' && !motorOn) {
-            motorOn = true;
-            sprayedMs = 0;
-            fullSpeedSaid = false;
-            announce_on("remote command");
+        if (cmd == '1') {
+            quietMs = 0;            /* repeated '1' = "keep spraying" */
+            if (!motorOn) {
+                motorOn = true;
+                byMaster = true;
+                sprayedMs = 0;
+                fullSpeedSaid = false;
+                announce_on("remote command");
+            }
         } else if (cmd == '0' && motorOn) {
             motorOn = false;
+            byMaster = false;
             announce_off("remote command", sprayedMs);
         } else if (cmd == '?') {
             announce_status(motorOn, duty);
         }
+
+#if UART_RX_FROM_MASTER
+        /* Fail-safe: the Master's '1' repeats stopped -> stop spraying */
+        if (quietMs < 0xFFFF) {
+            quietMs++;
+        }
+        if (motorOn && byMaster && quietMs >= MASTER_TIMEOUT_MS) {
+            motorOn = false;
+            byMaster = false;
+            announce_off("lost Master signal", sprayedMs);
+        }
+#endif
 
         /* Soft start up, faster ramp down */
         uint8_t target = motorOn ? DUTY_MAX : 0;

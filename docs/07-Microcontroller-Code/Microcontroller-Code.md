@@ -7,8 +7,9 @@ title: Microcontroller Code
 This page holds the firmware used to verify the Spray Actuator subsystem hardware and to connect it to the team's Master board.
 It runs on the **PIC18F57Q43 Curiosity Nano**, is built with **MPLAB X + XC8**, and is programmed through the Nano's on-board USB debugger (with the board's 9–12 V supply on, because the Nano is powered from the board: VOFF is tied low).
 
-[**Download MPLAB X project (Package ZIP)**](Huynh_Thanh_Team101_SprayFirmware_MPLABX.zip){ .md-button .md-button--primary }
-[**Download source only (main.c)**](Huynh_Thanh_Team101_Spray_Firmware_src.zip){ .md-button }
+[**Download firmware ZIP (source + compiled .hex)**](Huynh_Thanh_Team101_SprayFirmware_MPLABX.zip){ .md-button .md-button--primary }
+
+The ZIP contains `main.c` (final firmware, Master link enabled), `main_original.c` (bench version used for the individual hardware verification, commands from the laptop terminal) and `Spray_Board_TH.hex` (the compiled image programmed on the board).
 
 ## What the firmware does
 
@@ -19,7 +20,8 @@ It runs on the **PIC18F57Q43 Curiosity Nano**, is built with **MPLAB X + XC8**, 
 | Power cap | `DUTY_MAX` = 60 % at 9 V (≈ 5.4 V average), 45 % at 12 V (`VIN_IS_12V`) | Protects the 3–6 V motor |
 | PWM | Software PWM on RB3, 100 steps × 10 µs ≈ **1 kHz** (the fitted 1N4007 is too slow for 20 kHz) | RB3 → JP1 → R4 → Q1 |
 | Status LED | D3 (RD6) on while spraying; D2 lights in hardware when Q1 conducts | LEDs |
-| UART | UART1, **9600 8N1**; TX on RC2 (J2 pin 5) **and** RF0 (Nano USB virtual COM), RX on RC3 (J2 pin 7) or RF1 (USB) | J2 team header |
+| UART | UART1, **9600 8N1**; TX on RC2 (J2 pin 5) **and** RF0 (Nano USB virtual COM), RX on RC3 (J2 pin 7) or RF1 (USB). RC3 has its weak pull-up on and a TTL input level, so it idles high when the cable is unplugged and reads a 3.3 V or 5 V Master | J2 team header |
+| Fail-safe | In Master mode the Master repeats `1` every 200 ms while it wants spray; if no `1` arrives for **1 s** (cable pulled, Master reset) spraying stops by itself | Requirement PR-12 |
 | Non-blocking output | 256-byte transmit queue drained between PWM periods, so printing never makes the motor stutter | — |
 
 ## Team UART protocol
@@ -34,13 +36,17 @@ It runs on the **PIC18F57Q43 Curiosity Nano**, is built with **MPLAB X + XC8**, 
 | Spray → Master | `[Spray #n] Spray OFF - stopped by ... after about x.x s.` | Spray stopped, with duration |
 | Spray → Master | `Status: ...` | Reply to `?` |
 
-Every line ends with CR LF. `UART_RX_FROM_MASTER` selects where commands are read from: `0` = laptop terminal over the Nano USB port (bench testing with PuTTY), `1` = Master board on J2 pin 7 (team demo). Status text is always sent to both.
+Every line ends with CR LF. While spraying is wanted, the Master **repeats `1` every 200 ms**; a spray started by the Master stops automatically after 1 s without a `1` (`MASTER_TIMEOUT_MS`), reported as `Spray OFF - stopped by lost Master signal`.
+
+`UART_RX_FROM_MASTER` selects where commands are read from: `1` = Master board on J2 pin 7 (final firmware, team system), `0` = laptop terminal over the Nano USB port (bench testing with PuTTY). Status text is always sent to both.
+
+**Team wiring (J2):** Master RC5 (TX) → J2 pin 7 · J2 pin 5 → Master RC4 (RX) · J2 pin 8 → Master GND. Both boards run 5 V logic, so R3 stays unpopulated.
 
 ## Building and programming
 
 1. MPLAB X → **New Project → Application Project**, device **PIC18F57Q43**, tool **Curiosity Nano (PKOB nano)**, compiler **XC8**.
 2. Add `main.c` to *Source Files*.
-3. For the team demo, change `#define UART_RX_FROM_MASTER  0` to `1` so commands are taken from the Master on J2.
+3. The final code has `#define UART_RX_FROM_MASTER  1` (Master on J2). For bench testing with PuTTY only, set it to `0`.
 4. Turn on the 9–12 V supply on J1, plug the Nano's USB cable in, then **Make and Program Device**.
 5. Open a terminal on the Nano's virtual COM port at 9600 8N1 to see the start-up banner.
 
@@ -62,6 +68,16 @@ Every line ends with CR LF. `UART_RX_FROM_MASTER` selects where commands are rea
  *     team's Master board will receive it later without code changes.
  *   - You can also type in PuTTY:  1 = spray ON,  0 = spray OFF,
  *     ? = show the current status.
+ *
+ * Master link (Owen's MASTER board, added by Landon K.)
+ * ------------------------------------------------------
+ *   With UART_RX_FROM_MASTER = 1 the board takes the same 1 / 0 / ? commands
+ *   from the Master on J2 pin 7 instead of from PuTTY (PuTTY still shows
+ *   every status line). Wiring: Master RC5 -> J2 pin 7, J2 pin 5 -> Master
+ *   RC4, J2 pin 8 -> Master GND. Both boards run at 5 V (VTG from the LM7805s).
+ *   While the Master wants spray it repeats '1' every 200 ms. If no '1'
+ *   arrives for 1 s (cable pulled, Master reset) the spray turns off by
+ *   itself, so the board can never be left spraying (PR-12).
  *
  * Pin map
  * -------
@@ -110,7 +126,11 @@ Every line ends with CR LF. `UART_RX_FROM_MASTER` selects where commands are rea
  *   1 = from the Master board on J2 pin 7 (RC3)            <- for the team demo
  * Outgoing text always goes to BOTH the laptop and J2.
  */
-#define UART_RX_FROM_MASTER  0
+#define UART_RX_FROM_MASTER  1
+
+/* Master mode only: spray started by the Master stops if its '1' repeats
+   stop arriving for this long (the Master sends one every 200 ms) */
+#define MASTER_TIMEOUT_MS    1000
 
 #define MOTOR_LAT    LATBbits.LATB3
 #define LED_LAT      LATDbits.LATD6
@@ -147,6 +167,8 @@ static void uart_init(void)
     /* Pick where UART1 listens: RF1 (laptop) or RC3 (Master) */
 #if UART_RX_FROM_MASTER
     U1RXPPS = 0x13;             /* RC3 = port C (2), pin 3 -> 0b010_011 */
+    WPUCbits.WPUC3 = 1;         /* idle high when the Master is unplugged */
+    INLVLCbits.INLVLC3 = 0;     /* TTL input level: reads a 3.3 V or 5 V Master TX */
 #else
     U1RXPPS = 0x29;             /* RF1 = port F (5), pin 1 -> 0b101_001 */
 #endif
@@ -324,12 +346,15 @@ void main(void)
     uint8_t  duty        = 0;
     uint8_t  rampCnt     = 0;
     uint32_t sprayedMs   = 0;   /* ~1 ms per loop, good enough for a log */
+    bool     byMaster    = false;   /* current spray was started by a '1' */
+    uint16_t quietMs     = 0;       /* ~ms since the last '1' */
 
     while (1) {
         /* SW1: toggle on each press (falling edge) */
         bool btn = BTN_PORT;
         if (lastBtn && !btn) {
             motorOn = !motorOn;
+            byMaster = false;
             if (motorOn) {
                 sprayedMs = 0;
                 fullSpeedSaid = false;
@@ -342,17 +367,34 @@ void main(void)
 
         /* Commands typed in PuTTY (or sent by the Master later) */
         char cmd = uart_read();
-        if (cmd == '1' && !motorOn) {
-            motorOn = true;
-            sprayedMs = 0;
-            fullSpeedSaid = false;
-            announce_on("remote command");
+        if (cmd == '1') {
+            quietMs = 0;            /* repeated '1' = "keep spraying" */
+            if (!motorOn) {
+                motorOn = true;
+                byMaster = true;
+                sprayedMs = 0;
+                fullSpeedSaid = false;
+                announce_on("remote command");
+            }
         } else if (cmd == '0' && motorOn) {
             motorOn = false;
+            byMaster = false;
             announce_off("remote command", sprayedMs);
         } else if (cmd == '?') {
             announce_status(motorOn, duty);
         }
+
+#if UART_RX_FROM_MASTER
+        /* Fail-safe: the Master's '1' repeats stopped -> stop spraying */
+        if (quietMs < 0xFFFF) {
+            quietMs++;
+        }
+        if (motorOn && byMaster && quietMs >= MASTER_TIMEOUT_MS) {
+            motorOn = false;
+            byMaster = false;
+            announce_off("lost Master signal", sprayedMs);
+        }
+#endif
 
         /* Soft start up, faster ramp down */
         uint8_t target = motorOn ? DUTY_MAX : 0;

@@ -78,6 +78,7 @@ The firmware sets the registers directly (no MCC-generated files), but the confi
 | UART1 | Asynchronous 8-bit, **9600 baud** (BRG = 416, BRGS = 0), TX and RX enabled |
 | PWM | Software PWM on RB3, 100 steps × 10 µs ≈ **1 kHz**, duty 0–60 % with soft start |
 | PPS | U1TX → **RC2** (J2 pin 5) and **RF0** (USB virtual COM); U1RX ← **RC3** (J2 pin 7, team mode) or **RF1** (USB virtual COM, bench mode) |
+| RC3 input | Weak pull-up on (WPUC3), TTL input level (INLVLC3 = 0) |
 
 *Table 3: Pin usage.*
 
