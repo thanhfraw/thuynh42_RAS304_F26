@@ -20,9 +20,9 @@ Every part on the schematic is listed, including parts taken from the TECH 162 s
 | Logic-level N-MOSFET 55 V 47 A, TO-220 | 1 | $0 | $0 | Infineon | IRLZ44NPBF | Substituted, see Table 2 | Q1 |
 | Schottky diode 40 V 1 A, DO-41 | 1 | $0 | $0 | onsemi | 1N5819G | Substituted, see Table 2 | D1 |
 | DC barrel jack 5.5 × 2.1 mm, THT | 1 | $0 | $0 | Würth Elektronik | 694106301002 | Student stock | J1 |
-| Fuse 1 A time-lag, 5 × 20 mm | 1 (+2 spare) | $0 | $0 | Littelfuse | 0218001.MXP | Substituted, see Table 2 | F1 |
-| Fuse clip 5 × 20 mm, PCB mount | 2 | $0 | $0 | Keystone | 3517 | Substituted, see Table 2 | F1 |
-| Box header 2 × 4, 2.54 mm, vertical | 1 | $0 | $0 | Würth Elektronik | 61200821621 | Substituted, see Table 2 | J2 |
+| Fuse 1 A time-lag, 5 × 20 mm | 1 (+2 spare) | $0 | $0 | Littelfuse | 0218001.MXP | Student stock | F1 |
+| Fuse clip 5 × 20 mm, PCB mount | 2 | $0 | $0 | Keystone | 3517 | Student stock | F1 |
+| Box header 2 × 4, 2.54 mm, vertical | 1 | $0 | $0 | Würth Elektronik | 61200821621 | Student stock | J2 |
 | Terminal block 2-pos, 5.08 mm | 1 | $0 | $0 | Phoenix Contact | 1715721 | Student stock | J5 |
 | Tactile switch 6 × 6 mm, THT | 1 | $0 | $0 | Omron | B3F-1000 | Student stock | SW1 |
 | LED 3 mm red | 1 | $0 | $0 | generic | — | Student stock | D2 |
@@ -36,14 +36,14 @@ Every part on the schematic is listed, including parts taken from the TECH 162 s
 | Ceramic capacitor 0.1 µF 50 V X7R | 2 | $0 | $0 | TDK | FG28X7R1H104KNT06 | Student stock | C2, C5 |
 | Ceramic capacitor 1 µF 50 V | 1 | $0 | $0 | generic | — | Student stock | C6 |
 | Resistor 1 kΩ 1/4 W | 3 | $0 | $0 | generic | — | Student stock | R1, R2, R9 |
-| Resistor 2.0 kΩ 1/4 W (**DNP**) | 0 | $0 | $0 | generic | — | Student stock | R3 |
+| Resistor 2.0 kΩ 1/4 W | 1 | $0 | $0 | generic | — | Student stock | R3 |
 | Resistor 220 Ω 1/4 W | 1 | $0 | $0 | generic | — | Student stock | R4 |
 | Resistor 100 kΩ 1/4 W | 1 | $0 | $0 | generic | — | Student stock | R5 |
 | Resistor 2.2 kΩ 1/4 W | 1 | $0 | $0 | generic | — | Student stock | R6 |
 | Resistor 10 kΩ 1/4 W | 1 | $0 | $0 | generic | — | Student stock | R7 |
 | Resistor 470 Ω 1/4 W | 1 | $0 | $0 | generic | — | Student stock | R8 |
 | Test point (THT pad, wire loop) | 8 | $0 | $0 | — | — | Student stock | TP1–TP8 |
-| 12 V solenoid valve (off-board load) | 1 | $0 | $0 | Adafruit | 412 | Substituted, see Table 2 | (on J5) |
+| 12 V solenoid valve (off-board load) | 1 | $0 | $0 | Adafruit | 412 | Student stock | (on J5) |
 | Custom 2-layer PCB, 97 × 78 mm | 1 | $0 | $0 | JLCPCB | — | Class PCB order | — |
 
 ## As-built substitutions
@@ -56,15 +56,13 @@ The board was assembled with the parts below where the designed part was not ava
 |:--|:--|:--|:--|:--|
 | Q1 | IRLZ44NPBF | 30N06LE | Student stock | Logic-level, same TO-220 G-D-S pinout |
 | D1 | 1N5819G | 1N4007 | Student stock | Slower diode → PWM kept at ~1 kHz |
-| F1 | 1 A T 5×20 mm + 2× Keystone 3517 | 2 A axial pico fuse, soldered across the clip holes | Student stock | Clips not available in time |
 | C1 | 0.33 µF | 0.33 µF ceramic (code 334) | Student stock | As designed |
 | C3 | EEU-FR1E101 | 100 µF 25 V electrolytic | Student stock | Same value and pitch |
 | R6 | 2.2 kΩ | 2.0 kΩ | Student stock | LED slightly brighter, no functional change |
 | R8 | 470 Ω | 2 × 1 kΩ in parallel (500 Ω) | Student stock | Both resistors in the same two holes |
-| R3 | 2.0 kΩ DNP | not fitted | — | Master runs at 5 V logic, so no divider |
+| R3 | 2.0 kΩ, DNP by default | fitted, 2.0 kΩ | Student stock | Divides Spray TX to ≈ 3.3 V; the Master's TTL input still reads it as high |
 | JP1 | header + shunt | header pins bridged with a wire | — | Permanently enabled |
-| J2 | Würth box header | 2 × 4 straight male header | Student stock | Same pinout; no polarity key |
-| Load | 12 V solenoid | 3–6 V DC pump motor + 100 nF across its terminals | Student stock | Duty capped in firmware |
+| Load | 12 V solenoid (Adafruit 412) | 9–12 V push/pull solenoid | Student stock | Equivalent solenoid; a 3–6 V DC motor was used only for bring-up tests |
 
 ## Purchase requests
 

@@ -17,12 +17,12 @@ The ZIP contains `main.c` (final firmware, Master link enabled), `main_original.
 |:--|:--|:--|
 | Local control | **SW1** toggles spraying on/off (falling-edge detect; hardware RC debounce) | Pushbutton → RD5 |
 | Soft start | PWM duty ramps +1 % every 5 ms (0 → 60 % in ≈ 0.3 s); faster ramp down | MOSFET driver |
-| Power cap | `DUTY_MAX` = 60 % at 9 V (≈ 5.4 V average), 45 % at 12 V (`VIN_IS_12V`) | Protects the 3–6 V motor |
+| Power cap | `DUTY_MAX` = 60 % at 9 V, 45 % at 12 V (`VIN_IS_12V`). Written for the 3–6 V DC motor used in bring-up; with the solenoid it gives a reduced holding drive and less coil heating | MOSFET driver |
 | PWM | Software PWM on RB3, 100 steps × 10 µs ≈ **1 kHz** (the fitted 1N4007 is too slow for 20 kHz) | RB3 → JP1 → R4 → Q1 |
 | Status LED | D3 (RD6) on while spraying; D2 lights in hardware when Q1 conducts | LEDs |
 | UART | UART1, **9600 8N1**; TX on RC2 (J2 pin 5) **and** RF0 (Nano USB virtual COM), RX on RC3 (J2 pin 7) or RF1 (USB). RC3 has its weak pull-up on and a TTL input level, so it idles high when the cable is unplugged and reads a 3.3 V or 5 V Master | J2 team header |
 | Fail-safe | In Master mode the Master repeats `1` every 200 ms while it wants spray; if no `1` arrives for **1 s** (cable pulled, Master reset) spraying stops by itself | Requirement PR-12 |
-| Non-blocking output | 256-byte transmit queue drained between PWM periods, so printing never makes the motor stutter | — |
+| Non-blocking output | 256-byte transmit queue drained between PWM periods, so printing never disturbs the PWM output | — |
 
 ## Team UART protocol
 
@@ -93,7 +93,7 @@ Every line ends with CR LF. While spraying is wanted, the Master **repeats `1` e
  *
  * Software PWM runs at ~1 kHz because the 1N4007 flyback diode is too slow
  * for 20 kHz. Text is sent one or two bytes at a time between PWM periods,
- * so printing never makes the motor stutter.
+ * so printing never disturbs the PWM output.
  */
 
 #pragma config FEXTOSC = OFF

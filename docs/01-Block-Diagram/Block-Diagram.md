@@ -9,7 +9,7 @@ The block diagram shows how the Spray Actuator subsystem is split into functiona
 * **Power source:** an external 9–12 V DC supply on a barrel jack.
 * **Power levels:** the raw input (VIN, 9–12 V) feeds the actuator directly; an LM7805 makes the **5 V** logic rail for the microcontroller.
 * **Controller:** PIC18F57Q43 Curiosity Nano.
-* **Actuator:** spray actuator switched by a low-side MOSFET. The design target is a 12 V solenoid valve; the built board drives a small brushed DC pump motor with PWM (see [Component Selection](../02-Component-Selection/Component-Selection.md)).
+* **Actuator:** spray actuator switched by a low-side MOSFET. The final board drives a **9–12 V solenoid valve**; during bring-up it was also tested with a small DC motor (see [Component Selection](../02-Component-Selection/Component-Selection.md)).
 * **Sensor / user input:** a debounced pushbutton used as a local "force spray" input for testing.
 * **Team connection:** UART to the Master board through the 2×4 team header J2 (pin 5 = Spray TX, pin 7 = Spray RX, pin 8 = GND).
 

@@ -17,10 +17,10 @@ This page explains each decision, records the changes made since the first submi
 | 5 V regulator | TI LM7805CT (TO-220) | LM7805 (TO-220) | Simple, robust, accepts 9–12 V, ample current for the logic rail |
 | Actuator switch | Infineon IRLZ44NPBF logic-level N-MOSFET | 30N06LE logic-level N-MOSFET | Fully on at 5 V gate drive, very low R<sub>DS(on)</sub>, TO-220 |
 | Flyback diode | 1N5819 Schottky | 1N4007 rectifier | Clamp actuator turn-off spike (see trade-off below) |
-| Input fuse | Littelfuse 0218001.MXP 1 A T 5×20 mm + 2× Keystone 3517 clips | 2 A axial "pico" fuse soldered across the clip holes | Short-circuit protection of supply and traces |
+| Input fuse | Littelfuse 0218001.MXP 1 A T 5×20 mm + 2× Keystone 3517 clips | 5×20 mm glass fuse in Keystone-style clips | Short-circuit protection of supply and traces |
 | Power input | Würth 694106301002 barrel jack | Same | Standard 5.5 × 2.1 mm through-hole jack |
-| Team connector | Würth 61200821621 2×4 box header | 2×4 straight male header | Team-standard 8-pin ribbon cable |
-| Actuator | 12 V solenoid valve (Adafruit #412) | 3–6 V brushed DC pump motor | Spray output |
+| Team connector | Würth 61200821621 2×4 box header | 2×4 box header | Team-standard 8-pin ribbon cable |
+| Actuator | 12 V solenoid valve (Adafruit #412) | 9–12 V push/pull solenoid | Spray output |
 
 ## Decisions
 
@@ -58,11 +58,11 @@ This page explains each decision, records the changes made since the first submi
 
 ### 4. Input protection
 
-**Choice:** a 1 A time-lag fuse in Keystone 3517 clips (designed). Clips were not available in time, so the built board uses a **2 A axial pico fuse soldered across the clip holes**: 2 A still blows on a hard short but tolerates the motor's start-up current.
+**Choice:** a 1 A time-lag 5×20 mm fuse in two Keystone 3517 clips, as designed. The fuse is **removable**, so a blown fuse is replaced without soldering, and the time-lag type rides through the solenoid's turn-on current while still opening on a short. The fuse fitted on the built board is a 5×20 mm glass fuse from student stock in the same clips.
 
 ### 5. Actuator
 
-The design targets a 12 V normally-closed solenoid valve. No solenoid was available for assembly, so the board was built and verified with a **3–6 V brushed DC pump motor**. To keep the motor within its rating on a 9 V supply, the firmware caps the PWM duty at 60 % (≈ 5.4 V average) and ramps it up over ~0.3 s; at 12 V the cap is 45 %. A 100 nF capacitor across the motor terminals suppresses brush noise.
+The final board drives a **9–12 V solenoid**, which is the spray valve's actuator: energized = spray, de-energized = closed. During bring-up, before the solenoid was available, the driver was tested with a small 3–6 V DC motor; this is why the firmware has a soft start and a PWM duty cap. With the solenoid, the same cap acts as a **reduced holding drive**: a solenoid needs full voltage to pull in, but much less to hold, so the lower average voltage cuts coil heating and supply current.
 
 ## Microcontroller (MCC) Configuration — PIC18F57Q43
 

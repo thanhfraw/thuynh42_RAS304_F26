@@ -21,7 +21,7 @@ JP1 was meant to be "shunt fitted = normal". On the built board only the header 
 
 ### 3. Fuse holder that can be sourced, or a resettable fuse
 
-The Keystone 3517 clip footprint needs a specific part that was not available locally, so an axial fuse had to be bodged across the pads. **V2.0:** use a **PTC resettable fuse** (e.g. a 1.1 A hold radial polyfuse) or an axial-fuse footprint. A PTC also removes the need for spares in the field.
+The 5×20 mm fuse in clips works, but it is large, it needs a matching fuse and two clips, and a blown fuse stops the robot until someone carries a spare. **V2.0:** use a **PTC resettable fuse** (e.g. a 1.1 A hold radial polyfuse), which resets by itself after a fault and takes far less board space.
 
 ### 4. Clearer TO-220 orientation and value marking
 
@@ -29,15 +29,15 @@ The LM7805 was soldered backwards on the first try. A thick line on the tab side
 
 ### 5. Hardware PWM with a Schottky flyback diode
 
-The firmware uses software PWM at ~1 kHz because the fitted 1N4007 recovers too slowly for higher frequencies. The motor whines audibly, and software PWM ties up the CPU. **V2.0:** route the gate to a pin used by the PIC's **PWM / CCP peripheral**, run at **20 kHz** (above hearing), and specify a **Schottky** flyback diode (1N5819 or SS34) with no substitute allowed in the BOM notes.
+The firmware uses software PWM at ~1 kHz because the fitted 1N4007 recovers too slowly for higher frequencies. A DC motor driven this way whines audibly, a solenoid buzzes, and software PWM ties up the CPU. **V2.0:** route the gate to a pin used by the PIC's **PWM / CCP peripheral**, run at **20 kHz** (above hearing), and specify a **Schottky** flyback diode (1N5819 or SS34) with no substitute allowed in the BOM notes.
 
 ### 6. Bidirectional actuator option (H-bridge)
 
-Q1 can switch the actuator only one way. That is fine for a solenoid valve, but a pump motor cannot be reversed (to purge the line) and the board cannot meet the course's "bidirectional motor" verification. **V2.0:** footprint for a small H-bridge (e.g. **DRV8871**, 3.6 A, two logic inputs that also accept PWM) as an assembly option alongside the single MOSFET.
+Q1 can switch the actuator only one way. That is fine for a solenoid valve, but a pump motor (an alternative spray actuator) could not be reversed to purge the line, and the board cannot meet the course's "bidirectional motor" verification. **V2.0:** footprint for a small H-bridge (e.g. **DRV8871**, 3.6 A, two logic inputs that also accept PWM) as an assembly option alongside the single MOSFET.
 
 ### 7. Level-safe UART interface
 
-The UART lines rely on R1/R2 and an unpopulated divider (R3) chosen by hand once the Master's logic level is known. This was still unresolved when the board was ordered. **V2.0:** a bidirectional level shifter (BSS138 pair) or a 74LVC1T45 per line, so the board works with 3.3 V or 5 V Masters without rework.
+The UART lines rely on R1/R2 and an optional divider (R3) chosen by hand once the Master's logic level is known. This was still unresolved when the board was ordered, and with R3 fitted the 5 V Master only receives a 3.3 V high. **V2.0:** a bidirectional level shifter (BSS138 pair) or a 74LVC1T45 per line, so the board works with 3.3 V or 5 V Masters without rework.
 
 ### 8. Current sensing and status feedback
 
@@ -47,7 +47,6 @@ The Master currently only knows that a spray command was sent, not that the actu
 
 * Keyed **box header** footprint for J2 retained, but add "pin 1" and "8 = GND" text on the silkscreen next to it.
 * Put **test-point loops** (Keystone 5000-series) instead of bare pads, so probe clips hold.
-* Keep the 100 nF suppression capacitor for brushed motors **on the board**, across J5, instead of soldered on the motor.
 * Add a **5 V power LED**, so that a dead regulator is obvious without a multimeter.
 
 ## Summary
@@ -56,9 +55,9 @@ The Master currently only knows that a spray command was sent, not that the actu
 |:--:|:--|:--|
 | 1 | P-FET reverse-polarity protection | Board destroyed by a reversed supply |
 | 2 | Normally-closed solder jumper for JP1 | Actuator silently disabled by a missing shunt |
-| 3 | PTC fuse / sourceable holder | Fuse clips not available |
+| 3 | PTC resettable fuse | Large fuse + clips, needs spares |
 | 4 | Pin names and values on silkscreen | Reversed LM7805, wrong R5 value |
 | 5 | Hardware PWM at 20 kHz + Schottky | Audible whine, CPU tied up |
-| 6 | Optional H-bridge | Cannot reverse the pump |
+| 6 | Optional H-bridge | Cannot reverse a motor actuator |
 | 7 | Level shifter on UART | Master logic level had to be resolved by hand |
 | 8 | Actuator current and VIN sensing | No feedback that spraying really happens |

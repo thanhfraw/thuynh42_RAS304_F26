@@ -7,7 +7,7 @@ title: Schematic
 ## Overview
 
 This page presents the final schematic of my individual subsystem, the **Spray Actuator**, for the **OpenField** project (**Team 101**, designer Thanh Huynh — TTH).
-The subsystem receives spray commands from the team's Master board over UART and drives the spray actuator (designed for a 12 V solenoid valve; built and verified with a small DC pump motor) through a logic-level MOSFET. It is powered from a 9–12 V DC input that also supplies a local 5 V rail for the microcontroller.
+The subsystem receives spray commands from the team's Master board over UART and drives the spray actuator (a 9–12 V solenoid valve) through a logic-level MOSFET. It is powered from a 9–12 V DC input that also supplies a local 5 V rail for the microcontroller.
 
 [**Download Final Schematic PDF**](Huynh_Thanh_Team101_Schematic.pdf){ .md-button .md-button--primary }
 
@@ -42,7 +42,7 @@ The subsystem receives spray commands from the team's Master board over UART and
 
 ## How the Schematic Meets the User Needs and Product Requirements
 
-**1. Reliable spraying on command.** The Master board decides when to spray. My board listens on UART1 (RC3, from J2 pin 7) and answers on RC2 (to J2 pin 5). Both lines have **1 kΩ series resistors** (R1, R2), so a miswired cable or two outputs fighting each other cannot destroy either microcontroller. J2 pin 8 is the shared ground, without which the UART levels have no reference. The optional R3 position lets R2/R3 form a 1 k / 2 k divider (5 V → 3.33 V) if a 3.3 V Master is ever used; with the team's 5 V Master it is left empty.
+**1. Reliable spraying on command.** The Master board decides when to spray. My board listens on UART1 (RC3, from J2 pin 7) and answers on RC2 (to J2 pin 5). Both lines have **1 kΩ series resistors** (R1, R2), so a miswired cable or two outputs fighting each other cannot destroy either microcontroller. J2 pin 8 is the shared ground, without which the UART levels have no reference. The R3 position lets R2/R3 form a 1 k / 2 k divider (5 V → 3.33 V) so a 3.3 V Master is also safe; on the built board R3 is fitted, and the team's 5 V Master still reads 3.3 V as a logic high.
 
 **2. Switching the actuator from a 5 V logic pin.** RB3 drives the gate of **Q1**, a logic-level N-MOSFET used as a low-side switch: the actuator sits between VIN and the drain, and the source goes to ground. Because Q1 is fully on at V<sub>GS</sub> = 5 V, the actuator receives almost the whole supply with negligible loss. **R4 (220 Ω)** limits the gate-charging current spike seen by the PIC pin. **R5 (100 kΩ)** pulls the gate low, so the actuator is guaranteed off while the PIC is reset, being programmed, or unplugged — a safety requirement for a sprayer.
 
@@ -64,12 +64,11 @@ The PDF and image above are the design as ordered. The assembled board differs a
 |:--|:--|:--|:--|
 | Q1 | IRLZ44N | 30N06LE | Availability; same pinout, also logic-level |
 | D1 | 1N5819 | 1N4007 | Availability; PWM kept at ~1 kHz |
-| F1 | 1 A T 5×20 mm in clips | 2 A axial fuse soldered across the clip pads | Clips not available; motor inrush |
 | R6 | 2.2 kΩ | 2.0 kΩ | Value on hand |
 | R8 | 470 Ω | 2 × 1 kΩ in parallel | Value on hand |
 | JP1 | jumper header | pins bridged with wire | Header without a shunt is open (found during bring-up) |
-| R3 | DNP | DNP | Master confirmed 5 V logic |
-| J5 load | 12 V solenoid | 3–6 V DC pump motor, 100 nF across terminals | No solenoid available |
+| R3 | DNP | 2.0 kΩ fitted | TX to the Master divided to ≈ 3.3 V, still a valid high for the Master |
+| J5 load | 12 V solenoid | 9–12 V solenoid | Equivalent part (a DC motor was used only for bring-up tests) |
 
 ## Verification
 

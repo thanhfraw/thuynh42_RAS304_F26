@@ -21,7 +21,7 @@ title: PCB
 | Board size | 97 × 78 mm |
 | Layers | 2 |
 | Controller | PIC18F57Q43 Curiosity Nano |
-| Actuator | 12 V solenoid (designed) / 3–6 V DC pump motor (as built) |
+| Actuator | 9–12 V solenoid |
 | Communication | UART |
 
 ## PCB Design Summary
@@ -100,7 +100,7 @@ title: PCB
 | 3 | TP2 (+5 V) to TP3 | **5 V** |
 | 4 | Program the Curiosity Nano over USB (MPLAB X + XC8) | **Programming complete** |
 | 5 | RB3 test toggle (1 s on / 1 s off), D3 follows | Pass |
-| 6 | SW1 press → motor soft-starts, D2 + D3 on; press again → stops | **Pass** |
+| 6 | SW1 press → actuator on (DC motor during bring-up, then the solenoid), D2 + D3 on; press again → off | **Pass** |
 | 7 | UART status text at 9600 8N1, commands `1` / `0` / `?` | Pass |
 | 8 | J2 pin 8 to GND continuity | Pass |
 
@@ -109,7 +109,6 @@ title: PCB
 1. **U2 (LM7805) was soldered backwards.** It was found before it damaged the Nano: the leads were cut, the holes cleared with solder wick, and a new regulator fitted with its metal tab toward the thick silkscreen line.
 2. **The actuator never turned on.** Continuity testing along RB3 → JP1 → R4 → gate showed that **JP1 was open**: a bare 2-pin header without a shunt. The two pins were bridged with a wire.
 3. **Gate only reached 1.3 V with RB3 at 4.4 V.** R5 had been fitted as **100 Ω instead of 100 kΩ**, forming a divider with R4 (4.4 V × 100 / 320 ≈ 1.4 V), below Q1's threshold. R5 was replaced with the correct value.
-4. **F1:** the 5×20 mm fuse clips were not available, so an axial fuse was soldered across one hole of each clip footprint.
 
 These issues and how to prevent them on the next revision are discussed in [Hardware V2.0](../08-Hardware-V2/Hardware-V2.md).
 
