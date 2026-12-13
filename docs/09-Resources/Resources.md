@@ -10,7 +10,8 @@ title: Resources
 | [ECAD Project ZIP](../06-PCB/Huynh_Thanh_Team101_ECAD.zip) | KiCad project |
 | [Gerber ZIP](../06-PCB/Huynh_Thanh_Team101.zip) | Files sent to the PCB manufacturer |
 | [Power Budget XLSX](../05-Power-Budget/Huynh_Thanh_Team101_Power_Budget.xlsx) | Power budget spreadsheet |
-| [Code ZIP](../07-Microcontroller-Code/Huynh_Thanh_Team101_SprayFirmware_MPLABX.zip) | Final code and .hex file |
+| [Individual MPLAB X project](../07-Microcontroller-Code/Huynh_Thanh_Team101_Individual_MPLABX.zip) | My individual project (Final Project.X) |
+| [Team firmware](../07-Microcontroller-Code/Huynh_Thanh_Team101_Team_Firmware.zip) | Code used with the Master board |
 
 ## CAD
 

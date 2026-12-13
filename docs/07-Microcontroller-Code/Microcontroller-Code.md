@@ -4,13 +4,128 @@ title: Microcontroller Code
 
 ## Overview
 
-This is the code I used to test my spray board and to connect it to the Master board. It runs on the PIC18F57Q43 Curiosity Nano and I wrote it in MPLAB X with the XC8 compiler.
+I have two code projects for my spray board. Both run on the PIC18F57Q43 Curiosity Nano and were written in MPLAB X with the XC8 compiler.
 
-[**Download Code ZIP**](Huynh_Thanh_Team101_SprayFirmware_MPLABX.zip){ .md-button .md-button--primary }
+1. **Individual code** - the project I made at home to test my own board by itself (no Master needed).
+2. **Team code** - the version that also talks to the Master board over UART for the team demo.
 
-The ZIP has `main.c` (final code), `main_original.c` (the version I used for testing with PuTTY) and the `.hex` file.
+| Project | Download | What is in it |
+|:--|:--|:--|
+| Individual | [Individual MPLAB X project (Final Project.X)](Huynh_Thanh_Team101_Individual_MPLABX.zip) | Full MPLAB X project with MCC config, `main.c` and the `.hex` |
+| Team | [Team firmware with UART (Spray_Board_TH)](Huynh_Thanh_Team101_Team_Firmware.zip) | `main.c`, `main_original.c` (PuTTY test version) and the `.hex` |
 
-## What the Code Does
+## Individual Code
+
+I used this to check my board on its own. I first tested it with a small DC motor because I didn't have the solenoid yet, so the comments in the code say "motor", but the output on J5 works the same way for the solenoid.
+
+### What the Individual Code Does
+
+* SW1 turns the output on, pressing it again turns it off.
+* The output on RB3 uses software PWM at about 1 kHz. It ramps up in about 0.3 s and is capped at 60% on 9 V (45% on 12 V).
+* The green LED (D3) is on while the output is on.
+
+### Individual code (main.c)
+
+```c
+/*
+ * OpenField Spray Subsystem - Team 101
+ * Motor test firmware for PIC18F57Q43 Curiosity Nano (MPLAB X + XC8)
+ *
+ *   RB3 = SPRAY_GPIO -> JP1 -> R4 -> gate Q1 (low-side MOSFET, motor on J5)
+ *   RD5 = BTN_N      -> SW1, active low, hardware debounce (R7/C6/R9)
+ *   RD6 = DBG_LED    -> R8 -> D3 (green)
+ *
+ * Software PWM ~1 kHz (1N4007/1N4001 flyback diode is too slow for 20 kHz).
+ * Press SW1 to toggle the motor on/off. Soft start ~0.3 s.
+ * Duty is capped so the 3-6 V motor sees ~5-6 V average.
+ */
+
+#pragma config FEXTOSC = OFF
+#pragma config RSTOSC = HFINTOSC_64MHZ
+#pragma config CLKOUTEN = OFF
+#pragma config MCLRE = EXTMCLR
+#pragma config WDTE = OFF
+#pragma config LVP = ON
+#pragma config XINST = OFF
+
+#include <xc.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+#define _XTAL_FREQ 64000000UL
+
+/* Set to the supply voltage on J1: 9 V -> 60 %, 12 V -> 45 % */
+#define VIN_IS_12V   0
+#if VIN_IS_12V
+#define DUTY_MAX     45
+#else
+#define DUTY_MAX     60
+#endif
+
+#define RAMP_PERIODS 5      /* +1 % duty every 5 ms -> 0..60 % in ~0.3 s */
+
+#define MOTOR_LAT    LATBbits.LATB3
+#define LED_LAT      LATDbits.LATD6
+#define BTN_PORT     PORTDbits.RD5
+
+/* One PWM period: 100 steps x 10 us = ~1 ms (~1 kHz) */
+static void pwm_period(uint8_t duty)
+{
+    for (uint8_t i = 0; i < 100; i++) {
+        MOTOR_LAT = (i < duty) ? 1 : 0;
+        __delay_us(10);
+    }
+}
+
+void main(void)
+{
+    /* Digital I/O on ports B and D */
+    ANSELB = 0x00;
+    ANSELD = 0x00;
+
+    TRISBbits.TRISB3 = 0;   /* motor gate: output */
+    MOTOR_LAT = 0;
+
+    TRISDbits.TRISD6 = 0;   /* debug LED: output */
+    LED_LAT = 0;
+
+    TRISDbits.TRISD5 = 1;   /* button: input (external pull-up R7) */
+
+    bool    motorOn = false;
+    bool    lastBtn = true;
+    uint8_t duty    = 0;
+    uint8_t rampCnt = 0;
+
+    while (1) {
+        /* Toggle on button press (falling edge) */
+        bool btn = BTN_PORT;
+        if (lastBtn && !btn) {
+            motorOn = !motorOn;
+        }
+        lastBtn = btn;
+
+        /* Soft start up, faster ramp down */
+        uint8_t target = motorOn ? DUTY_MAX : 0;
+        if (++rampCnt >= RAMP_PERIODS) {
+            rampCnt = 0;
+            if (duty < target) {
+                duty++;
+            } else if (duty > target) {
+                duty = (duty >= 5) ? (uint8_t)(duty - 5) : 0;
+            }
+        }
+
+        LED_LAT = motorOn ? 1 : 0;
+        pwm_period(duty);
+    }
+}
+```
+
+## Team Code
+
+This is the code I used during the team checkoff. It is based on my individual code and adds UART so the Master can turn the spray on and off.
+
+### What the Team Code Does
 
 * Pressing SW1 turns the solenoid on, pressing it again turns it off.
 * The Master can turn the solenoid on and off over UART.
@@ -19,7 +134,7 @@ The ZIP has `main.c` (final code), `main_original.c` (the version I used for tes
 * The board sends status messages over UART that can be seen in PuTTY or by the Master.
 * If the Master stops sending commands for 1 second, the solenoid turns off by itself, so it can't get stuck on.
 
-## UART Commands
+### UART Commands
 
 UART settings: 9600 baud, 8 data bits, no parity, 1 stop bit.
 
@@ -35,13 +150,13 @@ Wiring to the Master: Master RC5 → J2 pin 7, J2 pin 5 → Master RC4, and J2 p
 
 `UART_RX_FROM_MASTER` in the code sets where the commands come from: `1` for the Master (final), `0` for PuTTY (testing).
 
-## How to Program It
+### How to Program It
 
 1. Make a new project in MPLAB X for the PIC18F57Q43 with the XC8 compiler.
 2. Add `main.c`.
 3. Turn on the 9-12 V supply, plug in the USB cable, and click Make and Program Device.
 
-## Code (main.c)
+### Team code (main.c)
 
 ```c
 /*
