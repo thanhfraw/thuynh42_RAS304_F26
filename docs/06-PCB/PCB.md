@@ -71,8 +71,6 @@ title: PCB
 
 ## Fabricated and Assembled Board
 
-<!-- PHOTOS: add the four photos to docs/06-PCB/ with these exact names, then delete the two comment markers around the block below so it is shown. -->
-<!--
 <div class="grid" markdown>
 
 ![Bare PCB as received, front](Huynh_Thanh_Team101_PCB_raw_front.jpg)
@@ -91,8 +89,7 @@ title: PCB
 
 </div>
 
-**Figure 7:** Finished PCB after soldering and testing (front / back).
--->
+**Figure 7:** Finished PCB after soldering and testing (front / back), with the team ribbon cable on J2 and the actuator on J5.
 
 ### Bring-up and test results
 
